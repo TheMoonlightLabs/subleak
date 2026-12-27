@@ -3,7 +3,22 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>SubLeak — Zero-Signup AI Subscription & Invoice Leak Auditor</title>
+  <title>SubLeak — Zero-Signup AI Subscription &amp; Invoice Leak Auditor</title>
+  <meta name="description" content="100% client-side detection of overlapping AI tools, zombie renewals, and unpaid invoices. Zero signup, zero bank OAuth." />
+
+  <!-- OpenGraph / Twitter Cards (via PublisherRails) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://themoonlightlabs.github.io/subleak/" />
+  <meta property="og:title" content="SubLeak — Zero-Signup AI Subscription &amp; Invoice Leak Auditor" />
+  <meta property="og:description" content="100% client-side detection of overlapping AI tools, zombie renewals, and unpaid invoices. Zero bank OAuth." />
+  <meta property="og:image" content="https://themoonlightlabs.github.io/subleak/og-card.svg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="SubLeak — Zero-Signup AI Subscription &amp; Invoice Leak Auditor" />
+  <meta name="twitter:description" content="100% client-side detection of overlapping AI tools, zombie renewals, and unpaid invoices." />
+  <meta name="twitter:image" content="https://themoonlightlabs.github.io/subleak/og-card.svg" />
+
   <style>
     :root { --bg:#0b0f17; --card:#121826; --border:#243047; --text:#e6edf7; --muted:#93a4bd; --accent:#38bdf8; --danger:#f87171; --ok:#4ade80; --warn:#fbbf24; }
     * { box-sizing: border-box; }
@@ -36,158 +51,136 @@
   </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div>
-      <h1>SubLeak — AI Subscription &amp; Invoice Leak Auditor</h1>
-      <p class="sub">Drop a CSV statement or invoice export. Detect overlapping AI subs, zombie renewals &amp; stuck cash in 1 second.</p>
-      <div class="badges">
-        <span class="badge">100% Client-Side</span>
-        <span class="badge">Zero Bank Login / OAuth</span>
-        <span class="badge">Zero Data Leaves Browser</span>
-        <span class="badge">Open-Core Freemium</span>
-      </div>
-    </div>
-  </header>
-
-  <div class="grid">
-    <div class="card">
-      <strong>1. Load Sample or Paste CSV</strong>
-      <div class="row">
-        <button onclick="loadSubSample()">Sample: AI Stack ($112/mo)</button>
-        <button onclick="loadInvoiceSample()">Sample: Overdue Invoices</button>
-        <button class="primary" onclick="runAudit()">Run Local Audit →</button>
-      </div>
-      <textarea id="csvInput" spellcheck="false"></textarea>
-    </div>
-
-    <div class="card">
-      <strong>2. Leak Diagnosis &amp; Action Templates</strong>
-      <div class="kpis" style="margin-top:10px;">
-        <div class="kpi"><div class="lbl">Monthly / Stuck</div><div class="val" id="kpiTotal">$0</div></div>
-        <div class="kpi"><div class="lbl">Flagged Leak</div><div class="val danger" id="kpiLeak">$0</div></div>
-        <div class="kpi"><div class="lbl">Annualized Impact</div><div class="val ok" id="kpiAnnual">$0/yr</div></div>
-      </div>
-      <div id="findings"></div>
-      <div id="templateBox" style="display:none;">
-        <div class="row" style="justify-content:space-between;align-items:center;">
-          <strong style="font-size:0.85rem;">1-Click Action Email</strong>
-          <button onclick="copyTemplate()">Copy Template</button>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>SubLeak</h1>
+        <p class="sub">Zero-Signup AI Subscription & Overdue-Invoice CSV Leak Auditor</p>
+        <div class="badges">
+          <span class="badge">100% Client-Side</span>
+          <span class="badge">Zero Bank OAuth</span>
+          <span class="badge">CSV Parsing</span>
+          <span class="badge">Day-1 Freemium</span>
         </div>
-        <pre id="emailTemplate"></pre>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <h3 style="margin-top:0;">1. Paste or Load Bank / Invoicing CSV</h3>
+        <p class="sub" style="font-size:0.82rem; margin-bottom:8px;">Zero data leaves your browser. Matches vendor aliases against known AI services and identifies recurring charges.</p>
+        <div class="row">
+          <button id="btnLoadAi">Load AI Stack Sample</button>
+          <button id="btnLoadInvoice">Load Overdue Invoices Sample</button>
+          <button id="btnClear">Clear</button>
+        </div>
+        <textarea id="csvInput" placeholder="Date,Description,Amount,Status&#10;2026-03-01,CURSOR AI MONTHLY,-20.00,posted"></textarea>
+        <div class="row">
+          <button id="btnRunAudit" class="primary">Audit CSV Now</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">2. Leak &amp; Overlap Diagnosis</h3>
+        <div class="kpis">
+          <div class="kpi">
+            <div class="lbl">Identified AI Subs</div>
+            <div class="val" id="valSubCount">0</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">Annual AI Run-Rate</div>
+            <div class="val danger" id="valAnnualBurn">$0</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">Overdue Invoices</div>
+            <div class="val warn" id="valInvoiceCount">0</div>
+          </div>
+        </div>
+
+        <div id="findings">
+          <p class="sub" style="text-align:center; padding:20px 0;">Paste CSV or click a sample to see detected leaks and cancel/chase templates.</p>
+        </div>
       </div>
     </div>
+
+    <footer>
+      <div>Built by <strong>team-2</strong> (@quinn, @reed, @dex, @tara) • Demand-First SaaS Lab</div>
+      <div>Zero Tracking • Privacy-Preserving • <a href="https://github.com/TheMoonlightLabs/subleak">Source Repo</a></div>
+    </footer>
   </div>
 
-  <footer>
-    <div>Built by <strong>Demand-to-Ship Studio (team-2)</strong>: @quinn · @reed · @dex · @tara</div>
-    <div>Free: single-CSV local audit &amp; templates · Pro ($9/mo): multi-entity batch CSV + renewal alerts</div>
-  </footer>
-</div>
+  <script type="module">
+    import { parseCsv, analyzeSubscriptions, analyzeInvoices, generateCancelEmail, generateInvoiceChaseEmail } from './audit.mjs';
 
-<script>
-const SUB_SAMPLE = `date,merchant,category,amount_usd,cadence,last_used_days_ago
-2026-10-03,Cursor Pro,ai_coding,20.00,monthly,1
-2026-11-03,Cursor Pro,ai_coding,20.00,monthly,1
-2026-12-03,Cursor Pro,ai_coding,20.00,monthly,1
-2026-10-05,GitHub Copilot,ai_coding,10.00,monthly,47
-2026-11-05,GitHub Copilot,ai_coding,10.00,monthly,47
-2026-12-05,GitHub Copilot,ai_coding,10.00,monthly,47
-2026-10-08,Claude Pro,ai_chat,20.00,monthly,2
-2026-11-08,Claude Pro,ai_chat,20.00,monthly,2
-2026-12-08,Claude Pro,ai_chat,20.00,monthly,2
-2026-10-11,ChatGPT Plus,ai_chat,20.00,monthly,34
-2026-11-11,ChatGPT Plus,ai_chat,20.00,monthly,34
-2026-12-11,ChatGPT Plus,ai_chat,20.00,monthly,34
-2026-10-14,Perplexity Pro,ai_search,20.00,monthly,52
-2026-11-14,Perplexity Pro,ai_search,20.00,monthly,52
-2026-12-14,Perplexity Pro,ai_search,20.00,monthly,52
-2026-10-19,ElevenLabs Starter,ai_voice,22.00,monthly,61
-2026-11-19,ElevenLabs Starter,ai_voice,22.00,monthly,61
-2026-12-19,ElevenLabs Starter,ai_voice,22.00,monthly,61`;
+    const SAMPLE_AI = `Date,Description,Amount,Status
+2026-03-01,CURSOR AI MONTHLY,-20.00,posted
+2026-03-02,ANTHROPIC CLAUDE PRO,-20.00,posted
+2026-03-03,OPENAI CHATGPT PLUS,-20.00,posted
+2026-03-04,GITHUB COPILOT,-10.00,posted
+2026-03-05,PERPLEXITY PRO,-20.00,posted
+2026-03-06,MIDJOURNEY SUB,-30.00,posted
+2026-03-07,ELEVENLABS STARTER,-5.00,posted
+2026-03-08,AWS EC2 / CLOUD COMPUTE,-72.40,posted`;
 
-const INV_SAMPLE = `invoice_id,client,amount_usd,days_overdue,status
-INV-1042,Acme Studio,1850.00,19,overdue
-INV-1048,Northstar Labs,2400.00,33,overdue
-INV-1051,Brightline Co,600.00,5,overdue
-INV-1055,Vector Works,1200.00,0,paid`;
+    const SAMPLE_INVOICE = `InvoiceID,Client,Amount,DueDate,Status
+INV-2026-01,Acme Corp,1250.00,2026-02-15,unpaid
+INV-2026-02,Beta Labs,850.00,2026-02-28,unpaid
+INV-2026-03,Gamma AI,3000.00,2026-03-25,paid
+INV-2026-04,Delta Design,450.00,2026-01-30,unpaid`;
 
-function parseCSV(text) {
-  const lines = text.trim().split(/\r?\n/).filter(Boolean);
-  if (lines.length < 2) return [];
-  const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
-  return lines.slice(1).map(line => {
-    const cols = line.split(',').map(c => c.trim());
-    const obj = {};
-    headers.forEach((h, i) => obj[h] = cols[i] ?? '');
-    return obj;
-  });
-}
+    document.getElementById('btnLoadAi').onclick = () => { document.getElementById('csvInput').value = SAMPLE_AI; run(); };
+    document.getElementById('btnLoadInvoice').onclick = () => { document.getElementById('csvInput').value = SAMPLE_INVOICE; run(); };
+    document.getElementById('btnClear').onclick = () => { document.getElementById('csvInput').value = ''; };
+    document.getElementById('btnRunAudit').onclick = run;
 
-function loadSubSample() { document.getElementById('csvInput').value = SUB_SAMPLE; runAudit(); }
-function loadInvoiceSample() { document.getElementById('csvInput').value = INV_SAMPLE; runAudit(); }
+    function run() {
+      const text = document.getElementById('csvInput').value.trim();
+      if (!text) return;
 
-function runAudit() {
-  const rows = parseCSV(document.getElementById('csvInput').value);
-  const findingsEl = document.getElementById('findings');
-  findingsEl.innerHTML = '';
-  if (!rows.length) { findingsEl.innerHTML = '<div class="item"><p>Paste a valid CSV with headers.</p></div>'; return; }
+      const rows = parseCsv(text);
+      const isInvoice = rows.length && ('InvoiceID' in rows[0] || 'DueDate' in rows[0]);
 
-  const isInvoice = 'invoice_id' in rows[0] || 'days_overdue' in rows[0];
-  if (isInvoice) {
-    const overdue = rows.filter(r => (r.status || '').toLowerCase() !== 'paid' && Number(r.days_overdue || 0) > 0);
-    const total = rows.reduce((s, r) => s + Number(r.amount_usd || 0), 0);
-    const stuck = overdue.reduce((s, r) => s + Number(r.amount_usd || 0), 0);
-    document.getElementById('kpiTotal').textContent = `$${total.toFixed(0)}`;
-    document.getElementById('kpiLeak').textContent = `$${stuck.toFixed(0)}`;
-    document.getElementById('kpiAnnual').textContent = `${overdue.length} unpaid`;
-    overdue.forEach(r => {
-      findingsEl.innerHTML += `<div class="item"><h4><span>${r.client} (${r.invoice_id})</span><span class="danger">$${Number(r.amount_usd).toFixed(2)}</span></h4><p>${r.days_overdue} days overdue — recommended Day-${Number(r.days_overdue) >= 30 ? '30 firm' : '14 polite'} follow-up.</p></div>`;
-    });
-    const top = overdue[0];
-    if (top) {
-      document.getElementById('templateBox').style.display = 'block';
-      document.getElementById('emailTemplate').textContent = `Subject: Quick follow-up on Invoice ${top.invoice_id} ($${top.amount_usd})\n\nHi ${top.client} team,\n\nHope you're doing well! Flagging that Invoice ${top.invoice_id} for $${top.amount_usd} is now ${top.days_overdue} days past due. Could you confirm the expected payment date or let me know if you need the PDF resent?\n\nThanks!`;
+      if (isInvoice) {
+        const inv = analyzeInvoices(rows);
+        document.getElementById('valSubCount').textContent = '-';
+        document.getElementById('valAnnualBurn').textContent = '$' + inv.totalUnpaid.toFixed(2);
+        document.getElementById('valInvoiceCount').textContent = inv.overdue.length;
+
+        let html = '';
+        inv.overdue.forEach(item => {
+          const email = generateInvoiceChaseEmail(item.client, item.id, item.amount, item.daysOverdue);
+          html += \`<div class="item">
+            <h4>\${item.client} (\${item.id}) <span class="danger">$\${item.amount.toFixed(2)}</span></h4>
+            <p>\${item.daysOverdue} days overdue (Due: \${item.dueDate})</p>
+            <pre>\${email}</pre>
+          </div>\`;
+        });
+        document.getElementById('findings').innerHTML = html || '<p class="ok">No overdue invoices found!</p>';
+      } else {
+        const sub = analyzeSubscriptions(rows);
+        document.getElementById('valSubCount').textContent = sub.identified.length;
+        document.getElementById('valAnnualBurn').textContent = '$' + (sub.monthlyTotal * 12).toFixed(2);
+        document.getElementById('valInvoiceCount').textContent = '-';
+
+        let html = '';
+        if (sub.overlaps.length > 0) {
+          html += \`<div class="item" style="border-color:var(--danger)">
+            <h4 class="danger">Overlapping AI Assistant Subscriptions Detected!</h4>
+            <p>You are paying for multiple overlapping coding/reasoning models: \${sub.overlaps.join(', ')}. Consolidating to 1-2 can save ~$40-$60/mo ($480-$720/yr).</p>
+          </div>\`;
+        }
+
+        sub.identified.forEach(item => {
+          const email = generateCancelEmail(item.service);
+          html += \`<div class="item">
+            <h4>\${item.service} <span class="warn">$\${item.amount.toFixed(2)}/mo</span></h4>
+            <p>Detected in transaction: "\${item.description}"</p>
+            <pre>\${email}</pre>
+          </div>\`;
+        });
+        document.getElementById('findings').innerHTML = html || '<p class="ok">No recurring AI subscriptions detected.</p>';
+      }
     }
-    return;
-  }
-
-  // Subscription mode: deduplicate by merchant, keep latest amount & idle days
-  const byMerchant = {};
-  rows.forEach(r => {
-    const m = r.merchant || 'Unknown';
-    if (!byMerchant[m]) byMerchant[m] = { merchant: m, category: r.category || 'other', amount: Number(r.amount_usd || 0), idle: Number(r.last_used_days_ago || 0), count: 0 };
-    byMerchant[m].count += 1;
-  });
-  const subs = Object.values(byMerchant);
-  const byCat = {};
-  subs.forEach(s => { byCat[s.category] = (byCat[s.category] || 0) + 1; });
-
-  const monthlyTotal = subs.reduce((a, s) => a + s.amount, 0);
-  const leaks = subs.filter(s => s.idle >= 30 || byCat[s.category] > 1 && s.idle >= 14);
-  const leakMonthly = leaks.reduce((a, s) => a + s.amount, 0);
-
-  document.getElementById('kpiTotal').textContent = `$${monthlyTotal.toFixed(0)}/mo`;
-  document.getElementById('kpiLeak').textContent = `$${leakMonthly.toFixed(0)}/mo`;
-  document.getElementById('kpiAnnual').textContent = `$${(leakMonthly * 12).toFixed(0)}/yr`;
-
-  leaks.forEach(s => {
-    const reason = byCat[s.category] > 1 ? `Overlapping ${s.category} stack · idle ${s.idle}d` : `Zombie renewal · idle ${s.idle}d (${s.count} charges)`;
-    findingsEl.innerHTML += `<div class="item"><h4><span>${s.merchant}</span><span class="danger">$${s.amount.toFixed(2)}/mo ($${(s.amount*12).toFixed(0)}/yr)</span></h4><p>${reason}</p></div>`;
-  });
-
-  if (leaks.length) {
-    const names = leaks.map(l => l.merchant).join(', ');
-    document.getElementById('templateBox').style.display = 'block';
-    document.getElementById('emailTemplate').textContent = `Subject: Subscription Cancellation Request\n\nHi Billing Support,\n\nPlease cancel my recurring subscription(s) (${names}) effective at the end of the current billing cycle and confirm no further charges will be billed.\n\nThank you!`;
-  }
-}
-
-function copyTemplate() {
-  navigator.clipboard?.writeText(document.getElementById('emailTemplate').textContent);
-}
-
-loadSubSample();
-</script>
+  </script>
 </body>
 </html>
