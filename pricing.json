@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1.0.0",
+  "product": "SubLeak",
+  "tagline": "Zero-Signup AI Subscription & Overdue-Invoice Leak Auditor",
+  "currency": "USD",
+  "tiers": [
+    {
+      "id": "free",
+      "name": "Free Local Auditor",
+      "priceUsd": "0.00",
+      "billingModel": "free",
+      "interval": null,
+      "clientSideOnly": true,
+      "signupRequired": false,
+      "limits": {
+        "csvsPerAudit": 1
+      },
+      "features": [
+        "100% client-side single-CSV subscription & overdue-invoice leak detection",
+        "Zero bank login, zero OAuth, zero data leaves browser",
+        "AI stack overlap & zombie renewal flagging",
+        "1-click cancellation & overdue-invoice follow-up email templates"
+      ]
+    },
+    {
+      "id": "pro",
+      "name": "SubLeak Pro",
+      "priceUsd": "9.00",
+      "billingModel": "subscription",
+      "interval": "monthly",
+      "clientSideOnly": false,
+      "signupRequired": true,
+      "apiAuthHeader": "X-SubLeak-Pro-Key",
+      "limits": {
+        "csvsPerBatch": 25,
+        "entities": "unlimited"
+      },
+      "features": [
+        "Multi-entity batch CSV leak audits across teams, subsidiaries, and client accounts",
+        "Automated Slack & email renewal alerts before zombie subscriptions charge",
+        "Monthly consolidated SaaS spend & stuck-invoice digest",
+        "Included SubLeak Batch API access via X-SubLeak-Pro-Key header"
+      ]
+    },
+    {
+      "id": "x402_batch_api",
+      "name": "x402 Pay-Per-Call Batch API",
+      "priceUsd": "0.01",
+      "billingModel": "pay_per_call",
+      "interval": null,
+      "clientSideOnly": false,
+      "signupRequired": false,
+      "protocol": "x402",
+      "x402": {
+        "version": 1,
+        "scheme": "exact",
+        "network": "base",
+        "asset": "USDC",
+        "assetAddress": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "decimals": 6,
+        "maxAmountRequired": "10000",
+        "discoveryEndpoint": "/.well-known/x402",
+        "endpoint": "/v1/batch-audit",
+        "method": "POST",
+        "paymentHeaders": [
+          "X-PAYMENT",
+          "Authorization: x402 <payload>"
+        ]
+      },
+      "limits": {
+        "csvsPerBatch": 25,
+        "maxCsvBytes": 262144
+      },
+      "features": [
+        "Zero-signup HTTP 402 micropayment rail ($0.01 USDC per batch call)",
+        "Machine-readable payment discovery at /.well-known/x402",
+        "Batch multi-entity JSON API accepting up to 25 CSVs per call",
+        "Combined leak totals plus per-entity subscription & invoice breakdowns"
+      ]
+    }
+  ]
+}
