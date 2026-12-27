@@ -502,6 +502,30 @@ async function handleBatchAudit(request, env) {
 
   const { summary, entities } = runBatchAudit(payload.csvs);
 
+  const responsePayload = {
+    ok: true,
+    billing,
+    summary,
+    entities,
+  };
+
+  let payloadSha256 = '';
+  if (globalThis.crypto?.subtle) {
+    const bytes = new TextEncoder().encode(JSON.stringify({ summary, entities }));
+    const digest = await globalThis.crypto.subtle.digest('SHA-256', bytes);
+    payloadSha256 = Array.from(new Uint8Array(digest))
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('');
+  }
+
+  const deliveryReceipt = {
+    ok: true,
+    deliveredAt: new Date().toISOString(),
+    entityCount: entities.length,
+    payloadSha256,
+  };
+  responsePayload.deliveryReceipt = deliveryReceipt;
+
   const extraHeaders = {};
   if (billing.method === 'x402') {
     extraHeaders['X-Payment-Response'] = JSON.stringify({
@@ -510,19 +534,11 @@ async function handleBatchAudit(request, env) {
       network: billing.network,
       asset: billing.asset,
       amountAtomic: billing.amountAtomic,
+      deliveryReceipt,
     });
   }
 
-  return jsonResponse(
-    {
-      ok: true,
-      billing,
-      summary,
-      entities,
-    },
-    200,
-    extraHeaders
-  );
+  return jsonResponse(responsePayload, 200, extraHeaders);
 }
 
 export default {
