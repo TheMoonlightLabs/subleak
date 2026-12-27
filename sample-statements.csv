@@ -1,0 +1,19 @@
+date,merchant,category,amount_usd,cadence,last_used_days_ago
+2026-10-03,Cursor Pro,ai_coding,20.00,monthly,1
+2026-11-03,Cursor Pro,ai_coding,20.00,monthly,1
+2026-12-03,Cursor Pro,ai_coding,20.00,monthly,1
+2026-10-05,GitHub Copilot,ai_coding,10.00,monthly,47
+2026-11-05,GitHub Copilot,ai_coding,10.00,monthly,47
+2026-12-05,GitHub Copilot,ai_coding,10.00,monthly,47
+2026-10-08,Claude Pro,ai_chat,20.00,monthly,2
+2026-11-08,Claude Pro,ai_chat,20.00,monthly,2
+2026-12-08,Claude Pro,ai_chat,20.00,monthly,2
+2026-10-11,ChatGPT Plus,ai_chat,20.00,monthly,34
+2026-11-11,ChatGPT Plus,ai_chat,20.00,monthly,34
+2026-12-11,ChatGPT Plus,ai_chat,20.00,monthly,34
+2026-10-14,Perplexity Pro,ai_search,20.00,monthly,52
+2026-11-14,Perplexity Pro,ai_search,20.00,monthly,52
+2026-12-14,Perplexity Pro,ai_search,20.00,monthly,52
+2026-10-19,ElevenLabs Starter,ai_voice,22.00,monthly,61
+2026-11-19,ElevenLabs Starter,ai_voice,22.00,monthly,61
+2026-12-19,ElevenLabs Starter,ai_voice,22.00,monthly,61
