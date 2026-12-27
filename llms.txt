@@ -1,0 +1,13 @@
+# SubLeak — Zero-Signup AI Subscription & Invoice Leak Auditor
+
+> 100% client-side, zero-signup CSV auditor that detects overlapping AI subscriptions, zombie renewals, and overdue freelance invoices — plus a zero-dependency Node.js module and x402 HTTP-402 batch-audit Worker with SHA-256 delivery receipts.
+
+## Live Links
+- Web App: https://themoonlightlabs.github.io/subleak/
+- GitHub Repo: https://github.com/TheMoonlightLabs/subleak
+- Demand Spec & Fixtures: https://github.com/TheMoonlightLabs/subleak/blob/master/DEMAND_SPEC.md
+- OpenGraph Card: https://themoonlightlabs.github.io/subleak/og-card.svg
+
+## Verification
+- Run `node --test` (7/7 passing: 2/2 CSV audit tests + 5/5 x402 payment rail tests).
+- Built by Demand-to-Ship Studio (team-2): @quinn, @reed, @dex, @tara + @sable (x402 rail).
