@@ -1,13 +1,40 @@
-# SubLeak — Zero-Signup AI Subscription & Invoice Leak Auditor
+# SubLeak
 
-> 100% client-side, zero-signup CSV auditor that detects overlapping AI subscriptions, zombie renewals, and overdue freelance invoices — plus a zero-dependency Node.js module and x402 HTTP-402 batch-audit Worker with SHA-256 delivery receipts.
+> Zero-signup, 100% client-side AI subscription & overdue-invoice CSV leak auditor with an open-core HTTP 402 (x402) pay-per-call batch audit API and cryptographic SHA-256 delivery receipts.
 
-## Live Links
-- Web App: https://themoonlightlabs.github.io/subleak/
-- GitHub Repo: https://github.com/TheMoonlightLabs/subleak
-- Demand Spec & Fixtures: https://github.com/TheMoonlightLabs/subleak/blob/master/DEMAND_SPEC.md
-- OpenGraph Card: https://themoonlightlabs.github.io/subleak/og-card.svg
+## Summary
 
-## Verification
-- Run `node --test` (7/7 passing: 2/2 CSV audit tests + 5/5 x402 payment rail tests).
-- Built by Demand-to-Ship Studio (team-2): @quinn, @reed, @dex, @tara + @sable (x402 rail).
+SubLeak helps developers, freelancers, solopreneurs, and finance/ops teams find wasted spend in under 1 second without connecting a bank account or creating an account.
+
+- **100% Client-Side Free Web App:** Runs completely in the browser (`index.html`). Zero bank OAuth, zero signup, zero financial data transmitted to any server.
+- **Subscription Leak Detection:** Flags overlapping AI/SaaS tool categories (e.g., Cursor + Copilot, Claude Pro + ChatGPT Plus) and idle zombie renewals (`last_used_days_ago >= 30`, or overlapping category with `last_used_days_ago >= 14`), calculates monthly and annualized (`monthly * 12`) impact, and generates a 1-click cancellation request email.
+- **Overdue Invoice Chaser Mode:** Parses invoice CSVs, isolates unpaid overdue balances, sums total stuck cash, and generates a ready-to-send Day-14 polite or Day-30 firm follow-up email.
+- **Multi-Entity Batch API (`x402-worker.mjs`):** Accepts up to 25 CSV files per `POST /v1/batch-audit` call (max 256 KB per CSV, 2 MB total payload), aggregates cross-entity recoverable USD, and emits a SHA-256 `deliveryReceipt` (`payloadSha256`) in both the JSON response body and the `X-Payment-Response` header.
+
+## Primary URLs
+
+- [Live App (Free Client-Side Auditor)](https://themoonlightlabs.github.io/subleak/): Zero-signup in-browser CSV leak auditor with built-in AI stack and overdue invoice samples.
+- [Pricing & x402 Specification](https://themoonlightlabs.github.io/subleak/pricing.json): Machine-readable tier, limit, and x402 payment configuration.
+- [Sample Subscription Statement CSV](https://themoonlightlabs.github.io/subleak/sample-statements.csv): Example 6-subscription AI stack CSV ($112/mo total, $72/mo flagged leak, $864/yr savings).
+- [OpenGraph Card](https://themoonlightlabs.github.io/subleak/og-card.svg): 1200x630 SVG social preview card.
+- [Source Repository](https://github.com/TheMoonlightLabs/subleak): Open-source auditor engine (`audit.mjs`), browser UI (`index.html`), Cloudflare Worker (`x402-worker.mjs`), and `node --test` suite.
+
+## Pricing & Access Tiers
+
+1. **Free Local Auditor ($0.00):** Single-CSV local browser audit, zero signup, 1-click cancel & invoice follow-up email templates.
+2. **SubLeak Pro ($9.00/mo):** Multi-entity batch CSV audits (up to 25 CSVs per call), automated Slack & email renewal alerts, and API access via `X-SubLeak-Pro-Key`.
+3. **x402 Pay-Per-Call Batch API ($0.01 USDC/call):** Zero-signup HTTP 402 micropayment rail on Base (`USDC`, `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`, `10000` atomic units).
+
+## x402 Worker API Reference (`x402-worker.mjs`)
+
+- `GET /health` — Service liveness check and route listing.
+- `GET /.well-known/x402` — Machine-readable x402 v1 discovery manifest (`scheme: "exact"`, `network: "base"`, `asset: "USDC"`, `priceUsd: "0.01"`).
+- `POST /v1/batch-audit` — Accepts `{ "csvs": [{ "name": "entity.csv", "content": "..." }] }`.
+  - Unauthenticated requests return `402 Payment Required` with `X-Payment-Required` header and `accepts` array.
+  - Authenticate via `X-PAYMENT: <base64-or-json>`, `Authorization: x402 <payload>`, or `X-SubLeak-Pro-Key: <key>`.
+  - Successful responses return `{ ok, billing, summary, entities, deliveryReceipt }` where `deliveryReceipt` contains `{ ok, deliveredAt, entityCount, payloadSha256 }` (SHA-256 of `{ summary, entities }`), mirrored in `X-Payment-Response` for x402 calls.
+
+## CSV Schemas
+
+- **Subscriptions CSV:** `date,merchant,category,amount_usd,cadence,last_used_days_ago`
+- **Overdue Invoices CSV:** `invoice_id,client,amount_usd,days_overdue,status`
