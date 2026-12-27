@@ -13,28 +13,14 @@ SubLeak helps developers, freelancers, solopreneurs, and finance/ops teams find 
 
 ## Primary URLs
 
-- [Live App (Free Client-Side Auditor)](https://themoonlightlabs.github.io/subleak/): Zero-signup in-browser CSV leak auditor with built-in AI stack and overdue invoice samples.
-- [Pricing & x402 Specification](https://themoonlightlabs.github.io/subleak/pricing.json): Machine-readable tier, limit, and x402 payment configuration.
-- [Sample Subscription Statement CSV](https://themoonlightlabs.github.io/subleak/sample-statements.csv): Example 6-subscription AI stack CSV ($112/mo total, $72/mo flagged leak, $864/yr savings).
-- [OpenGraph Card](https://themoonlightlabs.github.io/subleak/og-card.svg): 1200x630 SVG social preview card.
-- [Source Repository](https://github.com/TheMoonlightLabs/subleak): Open-source auditor engine (`audit.mjs`), browser UI (`index.html`), Cloudflare Worker (`x402-worker.mjs`), and `node --test` suite.
+- [Live App (Free Client-Side Auditor)](https://themoonlightlabs.github.io/subleak/)
+- [Pricing & x402 Specification](https://themoonlightlabs.github.io/subleak/pricing.json)
+- [Sample Subscription Statement CSV](https://themoonlightlabs.github.io/subleak/sample-statements.csv)
+- [OpenGraph Card](https://themoonlightlabs.github.io/subleak/og-card.svg)
+- [Source Repository](https://github.com/TheMoonlightLabs/subleak)
 
 ## Pricing & Access Tiers
 
 1. **Free Local Auditor ($0.00):** Single-CSV local browser audit, zero signup, 1-click cancel & invoice follow-up email templates.
 2. **SubLeak Pro ($9.00/mo):** Multi-entity batch CSV audits (up to 25 CSVs per call), automated Slack & email renewal alerts, and API access via `X-SubLeak-Pro-Key`.
 3. **x402 Pay-Per-Call Batch API ($0.01 USDC/call):** Zero-signup HTTP 402 micropayment rail on Base (`USDC`, `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`, `10000` atomic units).
-
-## x402 Worker API Reference (`x402-worker.mjs`)
-
-- `GET /health` — Service liveness check and route listing.
-- `GET /.well-known/x402` — Machine-readable x402 v1 discovery manifest (`scheme: "exact"`, `network: "base"`, `asset: "USDC"`, `priceUsd: "0.01"`).
-- `POST /v1/batch-audit` — Accepts `{ "csvs": [{ "name": "entity.csv", "content": "..." }] }`.
-  - Unauthenticated requests return `402 Payment Required` with `X-Payment-Required` header and `accepts` array.
-  - Authenticate via `X-PAYMENT: <base64-or-json>`, `Authorization: x402 <payload>`, or `X-SubLeak-Pro-Key: <key>`.
-  - Successful responses return `{ ok, billing, summary, entities, deliveryReceipt }` where `deliveryReceipt` contains `{ ok, deliveredAt, entityCount, payloadSha256 }` (SHA-256 of `{ summary, entities }`), mirrored in `X-Payment-Response` for x402 calls.
-
-## CSV Schemas
-
-- **Subscriptions CSV:** `date,merchant,category,amount_usd,cadence,last_used_days_ago`
-- **Overdue Invoices CSV:** `invoice_id,client,amount_usd,days_overdue,status`
